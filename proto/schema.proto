@@ -251,6 +251,7 @@ message StructArrayFieldSchema {
   repeated FieldSchema fields = 4;
   repeated common.KeyValuePair type_params = 5;
   bool nullable = 6;
+  string external_field = 7;
 
   // TODO: STRUCT type may also need to support Function in the future
 }
@@ -454,6 +455,7 @@ message IDs {
 message SearchIteratorV2Results {
   string token = 1;
   float last_bound = 2;
+  string cursor = 3;
 }
 
 message SearchResultData {
@@ -665,4 +667,15 @@ message CollectionShardInfo {
 // split, when no shard carries one.
 message HashRouting {
   repeated uint64 buckets = 1;
+}
+
+// A literal shared by every PK in an Update request. The schema fixes
+// its logical type; array_value replaces one whole scalar array. An absent
+// oneof is invalid. set_null must be true to mean SET NULL; false is invalid.
+message UpdateLiteral {
+  oneof value {
+    ValueField scalar_value = 1;
+    ScalarField array_value = 2;
+    bool set_null = 3;
+  }
 }

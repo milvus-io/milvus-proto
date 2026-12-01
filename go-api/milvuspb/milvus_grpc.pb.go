@@ -68,6 +68,7 @@ const (
 	MilvusService_Insert_FullMethodName                               = "/milvus.proto.milvus.MilvusService/Insert"
 	MilvusService_Delete_FullMethodName                               = "/milvus.proto.milvus.MilvusService/Delete"
 	MilvusService_Upsert_FullMethodName                               = "/milvus.proto.milvus.MilvusService/Upsert"
+	MilvusService_Update_FullMethodName                               = "/milvus.proto.milvus.MilvusService/Update"
 	MilvusService_Search_FullMethodName                               = "/milvus.proto.milvus.MilvusService/Search"
 	MilvusService_HybridSearch_FullMethodName                         = "/milvus.proto.milvus.MilvusService/HybridSearch"
 	MilvusService_Flush_FullMethodName                                = "/milvus.proto.milvus.MilvusService/Flush"
@@ -176,6 +177,7 @@ const (
 	MilvusService_ListRefreshExternalCollectionJobs_FullMethodName    = "/milvus.proto.milvus.MilvusService/ListRefreshExternalCollectionJobs"
 	MilvusService_ListRunningRequests_FullMethodName                  = "/milvus.proto.milvus.MilvusService/ListRunningRequests"
 	MilvusService_CancelRequests_FullMethodName                       = "/milvus.proto.milvus.MilvusService/CancelRequests"
+	MilvusService_ExecuteDQL_FullMethodName                           = "/milvus.proto.milvus.MilvusService/ExecuteDQL"
 )
 
 // MilvusServiceClient is the client API for MilvusService service.
@@ -233,6 +235,7 @@ type MilvusServiceClient interface {
 	Insert(ctx context.Context, in *InsertRequest, opts ...grpc.CallOption) (*MutationResult, error)
 	Delete(ctx context.Context, in *DeleteRequest, opts ...grpc.CallOption) (*MutationResult, error)
 	Upsert(ctx context.Context, in *UpsertRequest, opts ...grpc.CallOption) (*MutationResult, error)
+	Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*MutationResult, error)
 	Search(ctx context.Context, in *SearchRequest, opts ...grpc.CallOption) (*SearchResults, error)
 	HybridSearch(ctx context.Context, in *HybridSearchRequest, opts ...grpc.CallOption) (*SearchResults, error)
 	Flush(ctx context.Context, in *FlushRequest, opts ...grpc.CallOption) (*FlushResponse, error)
@@ -382,6 +385,8 @@ type MilvusServiceClient interface {
 	// Running request APIs
 	ListRunningRequests(ctx context.Context, in *ListRunningRequestsRequest, opts ...grpc.CallOption) (*ListRunningRequestsResponse, error)
 	CancelRequests(ctx context.Context, in *CancelRequestsRequest, opts ...grpc.CallOption) (*CancelRequestsResponse, error)
+	// Execute one or more read-only DQL operations in a single RPC.
+	ExecuteDQL(ctx context.Context, in *ExecuteDQLRequest, opts ...grpc.CallOption) (*ExecuteDQLResponse, error)
 }
 
 type milvusServiceClient struct {
@@ -811,6 +816,15 @@ func (c *milvusServiceClient) Delete(ctx context.Context, in *DeleteRequest, opt
 func (c *milvusServiceClient) Upsert(ctx context.Context, in *UpsertRequest, opts ...grpc.CallOption) (*MutationResult, error) {
 	out := new(MutationResult)
 	err := c.cc.Invoke(ctx, MilvusService_Upsert_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *milvusServiceClient) Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*MutationResult, error) {
+	out := new(MutationResult)
+	err := c.cc.Invoke(ctx, MilvusService_Update_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1835,6 +1849,15 @@ func (c *milvusServiceClient) CancelRequests(ctx context.Context, in *CancelRequ
 	return out, nil
 }
 
+func (c *milvusServiceClient) ExecuteDQL(ctx context.Context, in *ExecuteDQLRequest, opts ...grpc.CallOption) (*ExecuteDQLResponse, error) {
+	out := new(ExecuteDQLResponse)
+	err := c.cc.Invoke(ctx, MilvusService_ExecuteDQL_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MilvusServiceServer is the server API for MilvusService service.
 // All implementations should embed UnimplementedMilvusServiceServer
 // for forward compatibility
@@ -1890,6 +1913,7 @@ type MilvusServiceServer interface {
 	Insert(context.Context, *InsertRequest) (*MutationResult, error)
 	Delete(context.Context, *DeleteRequest) (*MutationResult, error)
 	Upsert(context.Context, *UpsertRequest) (*MutationResult, error)
+	Update(context.Context, *UpdateRequest) (*MutationResult, error)
 	Search(context.Context, *SearchRequest) (*SearchResults, error)
 	HybridSearch(context.Context, *HybridSearchRequest) (*SearchResults, error)
 	Flush(context.Context, *FlushRequest) (*FlushResponse, error)
@@ -2039,6 +2063,8 @@ type MilvusServiceServer interface {
 	// Running request APIs
 	ListRunningRequests(context.Context, *ListRunningRequestsRequest) (*ListRunningRequestsResponse, error)
 	CancelRequests(context.Context, *CancelRequestsRequest) (*CancelRequestsResponse, error)
+	// Execute one or more read-only DQL operations in a single RPC.
+	ExecuteDQL(context.Context, *ExecuteDQLRequest) (*ExecuteDQLResponse, error)
 }
 
 // UnimplementedMilvusServiceServer should be embedded to have forward compatible implementations.
@@ -2185,6 +2211,9 @@ func (UnimplementedMilvusServiceServer) Delete(context.Context, *DeleteRequest) 
 }
 func (UnimplementedMilvusServiceServer) Upsert(context.Context, *UpsertRequest) (*MutationResult, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Upsert not implemented")
+}
+func (UnimplementedMilvusServiceServer) Update(context.Context, *UpdateRequest) (*MutationResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Update not implemented")
 }
 func (UnimplementedMilvusServiceServer) Search(context.Context, *SearchRequest) (*SearchResults, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Search not implemented")
@@ -2509,6 +2538,9 @@ func (UnimplementedMilvusServiceServer) ListRunningRequests(context.Context, *Li
 }
 func (UnimplementedMilvusServiceServer) CancelRequests(context.Context, *CancelRequestsRequest) (*CancelRequestsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CancelRequests not implemented")
+}
+func (UnimplementedMilvusServiceServer) ExecuteDQL(context.Context, *ExecuteDQLRequest) (*ExecuteDQLResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ExecuteDQL not implemented")
 }
 
 // UnsafeMilvusServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -3364,6 +3396,24 @@ func _MilvusService_Upsert_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MilvusServiceServer).Upsert(ctx, req.(*UpsertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MilvusService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).Update(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_Update_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).Update(ctx, req.(*UpdateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -5323,6 +5373,24 @@ func _MilvusService_CancelRequests_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MilvusService_ExecuteDQL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExecuteDQLRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).ExecuteDQL(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_ExecuteDQL_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).ExecuteDQL(ctx, req.(*ExecuteDQLRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MilvusService_ServiceDesc is the grpc.ServiceDesc for MilvusService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -5517,6 +5585,10 @@ var MilvusService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Upsert",
 			Handler:    _MilvusService_Upsert_Handler,
+		},
+		{
+			MethodName: "Update",
+			Handler:    _MilvusService_Update_Handler,
 		},
 		{
 			MethodName: "Search",
@@ -5941,6 +6013,10 @@ var MilvusService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelRequests",
 			Handler:    _MilvusService_CancelRequests_Handler,
+		},
+		{
+			MethodName: "ExecuteDQL",
+			Handler:    _MilvusService_ExecuteDQL_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
