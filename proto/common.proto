@@ -570,6 +570,8 @@ enum ObjectPrivilege {
     PrivilegeImportBinlog = 94;
     PrivilegeListRunningRequests = 95;
     PrivilegeCancelRequests = 96;
+    PrivilegeCreateMaterializedView = 97;
+    PrivilegeDropMaterializedView = 98;
 }
 
 message PrivilegeExt {
