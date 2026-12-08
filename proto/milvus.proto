@@ -1551,11 +1551,29 @@ message Hits {
   repeated float scores = 3;
 }
 
+// Execution explain payload returned when a DQL request enables explain.
+// Unset when explain is not requested. Clients should also treat it as optional
+// when talking to older servers that do not populate this field.
+message ExplainResult {
+  // Lowercase output format of the payload, mirroring the `explain_format`
+  // request parameter. Supported values: "text", "json".
+  string format = 1;
+  // UTF-8 encoded explain payload for textual formats ("text" and "json").
+  // Both formats are diagnostic output whose internal structure may evolve
+  // across server versions; SDKs should expose the payload as-is (or as an
+  // untyped JSON object for "json") rather than binding to a rigid schema.
+  // Future binary formats, if introduced, will use a separate `bytes` field.
+  string text = 2;
+}
+
 message SearchResults {
   common.Status status = 1;
   schema.SearchResultData results = 2;
   string collection_name = 3;
   uint64 session_ts = 4; // for session-like operation like iterator
+  // Populated by Search and HybridSearch when explain is requested; unset otherwise.
+  // For HybridSearch, all sub-requests are rendered into this single payload.
+  ExplainResult explain = 5;
 }
 
 message HybridSearchRequest {
@@ -1650,6 +1668,8 @@ message QueryResults {
   uint64 session_ts = 5; // for session-like operation like iterator
   string primary_field_name = 6;
   repeated ElementIndices element_indices = 7;
+  // Populated by Query when explain is requested; unset otherwise.
+  ExplainResult explain = 8;
 }
 
 message QueryCursor {
