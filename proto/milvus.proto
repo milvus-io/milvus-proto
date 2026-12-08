@@ -44,12 +44,30 @@ service MilvusService {
   rpc GetPartitionStatistics(GetPartitionStatisticsRequest) returns (GetPartitionStatisticsResponse) {}
   rpc ShowPartitions(ShowPartitionsRequest) returns (ShowPartitionsResponse) {}
 
-  rpc CreateNamespace(CreateNamespaceRequest) returns (CreateNamespaceResponse) {}
-  rpc DescribeNamespace(DescribeNamespaceRequest) returns (DescribeNamespaceResponse) {}
-  rpc ListNamespaces(ListNamespacesRequest) returns (ListNamespacesResponse) {}
-  rpc DropNamespace(DropNamespaceRequest) returns (DropNamespaceResponse) {}
-  rpc HasNamespace(HasNamespaceRequest) returns (HasNamespaceResponse) {}
-  rpc GetNamespaceStats(GetNamespaceStatsRequest) returns (GetNamespaceStatsResponse) {}
+  // Deprecated: collection namespace has been removed.
+  rpc CreateNamespace(CreateNamespaceRequest) returns (CreateNamespaceResponse) {
+    option deprecated = true;
+  }
+  // Deprecated: collection namespace has been removed.
+  rpc DescribeNamespace(DescribeNamespaceRequest) returns (DescribeNamespaceResponse) {
+    option deprecated = true;
+  }
+  // Deprecated: collection namespace has been removed.
+  rpc ListNamespaces(ListNamespacesRequest) returns (ListNamespacesResponse) {
+    option deprecated = true;
+  }
+  // Deprecated: collection namespace has been removed.
+  rpc DropNamespace(DropNamespaceRequest) returns (DropNamespaceResponse) {
+    option deprecated = true;
+  }
+  // Deprecated: collection namespace has been removed.
+  rpc HasNamespace(HasNamespaceRequest) returns (HasNamespaceResponse) {
+    option deprecated = true;
+  }
+  // Deprecated: collection namespace has been removed.
+  rpc GetNamespaceStats(GetNamespaceStatsRequest) returns (GetNamespaceStatsResponse) {
+    option deprecated = true;
+  }
 
   rpc GetLoadingProgress(GetLoadingProgressRequest) returns (GetLoadingProgressResponse) {}
   rpc GetLoadState(GetLoadStateRequest) returns (GetLoadStateResponse) {}
@@ -577,12 +595,10 @@ message DescribeCollectionResponse {
   //   <field>    := every byte up to the closing parenthesis
   //
   // <field> IS NOT LEXED AS A USER FIELD NAME. It is taken whole and matched
-  // against the collection's fields and the system fields, one of which begins
-  // with '$' and so does not fit the rules a user field name follows. A reader
+  // against the collection's fields and system fields, some of which begin
+  // with '$' and so do not fit the rules a user field name follows. A reader
   // that lexes it instead rejects a string the server emits. The spelling is
-  // canonical and compared bytewise: no space, no quoting, no case folding. A
-  // system field may be absent from this response's schema; there is one today,
-  // $namespace_id.
+  // canonical and compared bytewise: no space, no quoting, no case folding.
   //
   // Test for empty before parsing -- an empty string is not a grammar
   // violation. A non-empty string that does not match must be rejected whole
@@ -590,10 +606,7 @@ message DescribeCollectionResponse {
   // a guess.
   //
   // EMPTY means the routing was never declared, which is every collection until
-  // its first split; the legacy rule above applies. It hashes the NAMESPACE
-  // only when schema.enable_namespace is set AND the property
-  // namespace.sharding.enabled is "true" -- it defaults to false -- AND
-  // namespace.mode is "partition_key", its default. Otherwise the primary key.
+  // its first split; the legacy rule above applies (hashing the primary key).
   //
   // IMMUTABLE: changing which field is hashed changes where every existing row
   // belongs, and no split expresses that. The named field must belong to this
@@ -902,8 +915,8 @@ message PrewarmRequest {
   string db_name = 2;
   // The collection name in milvus
   string collection_name = 3;
-  // The namespace you want to prewarm. Only namespace.mode=partition is supported.
-  optional string namespace = 4;
+  // Deprecated: collection namespace has been removed.
+  optional string namespace = 4 [deprecated = true];
   // The replicas number you would load if the namespace partition is not loaded, 1 by default.
   int32 replica_number = 5;
   // create replica used resource group if the namespace partition is not loaded
@@ -931,7 +944,7 @@ enum PrewarmTaskState {
 message PrewarmResponse {
   common.Status status = 1;
   string taskID = 2;
-  optional string namespace = 3;
+  optional string namespace = 3 [deprecated = true];
 }
 
 message DescribePrewarmTaskRequest {
@@ -1034,6 +1047,7 @@ message ShowPartitionsResponse {
 }
 
 message NamespaceStats {
+  option deprecated = true;
   repeated common.KeyValuePair stats = 1;
   int64 approx_entity_count = 2;
   int64 entity_count = 3;
@@ -1044,6 +1058,7 @@ message NamespaceStats {
 }
 
 message NamespaceInfo {
+  option deprecated = true;
   string collection_name = 1;
   string namespace_name = 2;
   uint64 created_timestamp = 3;
@@ -1053,6 +1068,7 @@ message NamespaceInfo {
 }
 
 message CreateNamespaceRequest {
+  option deprecated = true;
   option (common.privilege_ext_obj) = {
     object_type: Collection
     object_privilege: PrivilegeCreatePartition
@@ -1065,11 +1081,13 @@ message CreateNamespaceRequest {
 }
 
 message CreateNamespaceResponse {
+  option deprecated = true;
   common.Status status = 1;
   NamespaceInfo namespace = 2;
 }
 
 message DescribeNamespaceRequest {
+  option deprecated = true;
   option (common.privilege_ext_obj) = {
     object_type: Collection
     object_privilege: PrivilegeShowPartitions
@@ -1082,11 +1100,13 @@ message DescribeNamespaceRequest {
 }
 
 message DescribeNamespaceResponse {
+  option deprecated = true;
   common.Status status = 1;
   NamespaceInfo namespace = 2;
 }
 
 message ListNamespacesRequest {
+  option deprecated = true;
   option (common.privilege_ext_obj) = {
     object_type: Collection
     object_privilege: PrivilegeShowPartitions
@@ -1101,12 +1121,14 @@ message ListNamespacesRequest {
 }
 
 message ListNamespacesResponse {
+  option deprecated = true;
   common.Status status = 1;
   repeated NamespaceInfo namespaces = 2;
   string next_page_token = 3;
 }
 
 message DropNamespaceRequest {
+  option deprecated = true;
   option (common.privilege_ext_obj) = {
     object_type: Collection
     object_privilege: PrivilegeDropPartition
@@ -1119,11 +1141,13 @@ message DropNamespaceRequest {
 }
 
 message DropNamespaceResponse {
+  option deprecated = true;
   common.Status status = 1;
   NamespaceInfo namespace = 2;
 }
 
 message HasNamespaceRequest {
+  option deprecated = true;
   option (common.privilege_ext_obj) = {
     object_type: Collection
     object_privilege: PrivilegeHasPartition
@@ -1136,11 +1160,13 @@ message HasNamespaceRequest {
 }
 
 message HasNamespaceResponse {
+  option deprecated = true;
   common.Status status = 1;
   bool value = 2;
 }
 
 message GetNamespaceStatsRequest {
+  option deprecated = true;
   option (common.privilege_ext_obj) = {
     object_type: Collection
     object_privilege: PrivilegeShowPartitions
@@ -1154,6 +1180,7 @@ message GetNamespaceStatsRequest {
 }
 
 message GetNamespaceStatsResponse {
+  option deprecated = true;
   common.Status status = 1;
   string namespace_name = 2;
   NamespaceStats stats = 3;
@@ -1354,7 +1381,7 @@ message InsertRequest {
   repeated uint32 hash_keys = 6;
   uint32 num_rows = 7;
   uint64 schema_timestamp = 8;
-  optional string namespace = 9;
+  optional string namespace = 9 [deprecated = true];
   string rls_principal = 10;
   bool skip_rls = 11;
 }
@@ -1441,7 +1468,7 @@ message UpsertRequest {
   uint32 num_rows = 7;
   uint64 schema_timestamp = 8;
   bool partial_update = 9;
-  optional string namespace = 10;
+  optional string namespace = 10 [deprecated = true];
   // field_ops carries per-field FieldPartialUpdateOp directives describing
   // how each FieldData should be merged during a partial upsert. Ops are
   // matched to fields_data entries by field_name. A non-REPLACE op implies
@@ -1482,7 +1509,7 @@ message DeleteRequest {
   repeated uint32 hash_keys = 6;
   common.ConsistencyLevel consistency_level = 7;
   map<string, schema.TemplateValue> expr_template_values = 8;
-  optional string namespace = 9;
+  optional string namespace = 9 [deprecated = true];
   string rls_principal = 10;
   bool skip_rls = 11;
 }
@@ -1496,7 +1523,7 @@ message SubSearchRequest {
   repeated common.KeyValuePair search_params = 4; // must
   int64 nq = 5;
   map<string, schema.TemplateValue> expr_template_values = 6;
-  optional string namespace = 7;
+  optional string namespace = 7 [deprecated = true];
   // Function chains for this individual sub-search.
   repeated schema.FunctionChain function_chains = 8;
 }
@@ -1530,7 +1557,7 @@ message SearchRequest {
   map<string, schema.TemplateValue> expr_template_values = 18;
   // Mutually exclusive with function_chains. Milvus returns invalid argument if both are set.
   schema.FunctionScore function_score = 19;
-  optional string namespace = 20;
+  optional string namespace = 20 [deprecated = true];
   common.Highlighter highlighter = 21;
   common.SearchAggregationSpec search_aggregation = 23;
   // Mutually exclusive with function_score. Milvus returns invalid argument if both are set.
@@ -1596,7 +1623,7 @@ message HybridSearchRequest {
   bool use_default_consistency = 12;
   // Mutually exclusive with function_chains. Milvus returns invalid argument if both are set.
   schema.FunctionScore function_score = 13;
-  optional string namespace = 14;
+  optional string namespace = 14 [deprecated = true];
   // Function chains for top-level hybrid fusion/rerank.
   // Mutually exclusive with function_score. Milvus returns invalid argument if both are set.
   repeated schema.FunctionChain function_chains = 15;
@@ -1648,7 +1675,7 @@ message QueryRequest {
   common.ConsistencyLevel consistency_level = 11;
   bool use_default_consistency = 12;
   map<string, schema.TemplateValue> expr_template_values = 13;
-  optional string namespace = 14;
+  optional string namespace = 14 [deprecated = true];
   string rls_principal = 15;
   bool skip_rls = 16;
   // QueryScan-stage processing. Initially at most one QueryScan-stage chain is allowed.
