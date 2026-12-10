@@ -204,11 +204,23 @@ type MilvusServiceClient interface {
 	ReleasePartitions(ctx context.Context, in *ReleasePartitionsRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
 	GetPartitionStatistics(ctx context.Context, in *GetPartitionStatisticsRequest, opts ...grpc.CallOption) (*GetPartitionStatisticsResponse, error)
 	ShowPartitions(ctx context.Context, in *ShowPartitionsRequest, opts ...grpc.CallOption) (*ShowPartitionsResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	CreateNamespace(ctx context.Context, in *CreateNamespaceRequest, opts ...grpc.CallOption) (*CreateNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	DescribeNamespace(ctx context.Context, in *DescribeNamespaceRequest, opts ...grpc.CallOption) (*DescribeNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	ListNamespaces(ctx context.Context, in *ListNamespacesRequest, opts ...grpc.CallOption) (*ListNamespacesResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	DropNamespace(ctx context.Context, in *DropNamespaceRequest, opts ...grpc.CallOption) (*DropNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	HasNamespace(ctx context.Context, in *HasNamespaceRequest, opts ...grpc.CallOption) (*HasNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	GetNamespaceStats(ctx context.Context, in *GetNamespaceStatsRequest, opts ...grpc.CallOption) (*GetNamespaceStatsResponse, error)
 	GetLoadingProgress(ctx context.Context, in *GetLoadingProgressRequest, opts ...grpc.CallOption) (*GetLoadingProgressResponse, error)
 	GetLoadState(ctx context.Context, in *GetLoadStateRequest, opts ...grpc.CallOption) (*GetLoadStateResponse, error)
@@ -605,6 +617,7 @@ func (c *milvusServiceClient) ShowPartitions(ctx context.Context, in *ShowPartit
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *milvusServiceClient) CreateNamespace(ctx context.Context, in *CreateNamespaceRequest, opts ...grpc.CallOption) (*CreateNamespaceResponse, error) {
 	out := new(CreateNamespaceResponse)
 	err := c.cc.Invoke(ctx, MilvusService_CreateNamespace_FullMethodName, in, out, opts...)
@@ -614,6 +627,7 @@ func (c *milvusServiceClient) CreateNamespace(ctx context.Context, in *CreateNam
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *milvusServiceClient) DescribeNamespace(ctx context.Context, in *DescribeNamespaceRequest, opts ...grpc.CallOption) (*DescribeNamespaceResponse, error) {
 	out := new(DescribeNamespaceResponse)
 	err := c.cc.Invoke(ctx, MilvusService_DescribeNamespace_FullMethodName, in, out, opts...)
@@ -623,6 +637,7 @@ func (c *milvusServiceClient) DescribeNamespace(ctx context.Context, in *Describ
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *milvusServiceClient) ListNamespaces(ctx context.Context, in *ListNamespacesRequest, opts ...grpc.CallOption) (*ListNamespacesResponse, error) {
 	out := new(ListNamespacesResponse)
 	err := c.cc.Invoke(ctx, MilvusService_ListNamespaces_FullMethodName, in, out, opts...)
@@ -632,6 +647,7 @@ func (c *milvusServiceClient) ListNamespaces(ctx context.Context, in *ListNamesp
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *milvusServiceClient) DropNamespace(ctx context.Context, in *DropNamespaceRequest, opts ...grpc.CallOption) (*DropNamespaceResponse, error) {
 	out := new(DropNamespaceResponse)
 	err := c.cc.Invoke(ctx, MilvusService_DropNamespace_FullMethodName, in, out, opts...)
@@ -641,6 +657,7 @@ func (c *milvusServiceClient) DropNamespace(ctx context.Context, in *DropNamespa
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *milvusServiceClient) HasNamespace(ctx context.Context, in *HasNamespaceRequest, opts ...grpc.CallOption) (*HasNamespaceResponse, error) {
 	out := new(HasNamespaceResponse)
 	err := c.cc.Invoke(ctx, MilvusService_HasNamespace_FullMethodName, in, out, opts...)
@@ -650,6 +667,7 @@ func (c *milvusServiceClient) HasNamespace(ctx context.Context, in *HasNamespace
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *milvusServiceClient) GetNamespaceStats(ctx context.Context, in *GetNamespaceStatsRequest, opts ...grpc.CallOption) (*GetNamespaceStatsResponse, error) {
 	out := new(GetNamespaceStatsResponse)
 	err := c.cc.Invoke(ctx, MilvusService_GetNamespaceStats_FullMethodName, in, out, opts...)
@@ -1842,11 +1860,23 @@ type MilvusServiceServer interface {
 	ReleasePartitions(context.Context, *ReleasePartitionsRequest) (*commonpb.Status, error)
 	GetPartitionStatistics(context.Context, *GetPartitionStatisticsRequest) (*GetPartitionStatisticsResponse, error)
 	ShowPartitions(context.Context, *ShowPartitionsRequest) (*ShowPartitionsResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	CreateNamespace(context.Context, *CreateNamespaceRequest) (*CreateNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	DescribeNamespace(context.Context, *DescribeNamespaceRequest) (*DescribeNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	ListNamespaces(context.Context, *ListNamespacesRequest) (*ListNamespacesResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	DropNamespace(context.Context, *DropNamespaceRequest) (*DropNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	HasNamespace(context.Context, *HasNamespaceRequest) (*HasNamespaceResponse, error)
+	// Deprecated: Do not use.
+	// Deprecated: collection namespace has been removed.
 	GetNamespaceStats(context.Context, *GetNamespaceStatsRequest) (*GetNamespaceStatsResponse, error)
 	GetLoadingProgress(context.Context, *GetLoadingProgressRequest) (*GetLoadingProgressResponse, error)
 	GetLoadState(context.Context, *GetLoadStateRequest) (*GetLoadStateResponse, error)
