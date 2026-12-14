@@ -170,6 +170,7 @@ const (
 	MilvusService_RefreshExternalCollection_FullMethodName            = "/milvus.proto.milvus.MilvusService/RefreshExternalCollection"
 	MilvusService_GetRefreshExternalCollectionProgress_FullMethodName = "/milvus.proto.milvus.MilvusService/GetRefreshExternalCollectionProgress"
 	MilvusService_ListRefreshExternalCollectionJobs_FullMethodName    = "/milvus.proto.milvus.MilvusService/ListRefreshExternalCollectionJobs"
+	MilvusService_ExecuteDQL_FullMethodName                           = "/milvus.proto.milvus.MilvusService/ExecuteDQL"
 )
 
 // MilvusServiceClient is the client API for MilvusService service.
@@ -369,6 +370,8 @@ type MilvusServiceClient interface {
 	RefreshExternalCollection(ctx context.Context, in *RefreshExternalCollectionRequest, opts ...grpc.CallOption) (*RefreshExternalCollectionResponse, error)
 	GetRefreshExternalCollectionProgress(ctx context.Context, in *GetRefreshExternalCollectionProgressRequest, opts ...grpc.CallOption) (*GetRefreshExternalCollectionProgressResponse, error)
 	ListRefreshExternalCollectionJobs(ctx context.Context, in *ListRefreshExternalCollectionJobsRequest, opts ...grpc.CallOption) (*ListRefreshExternalCollectionJobsResponse, error)
+	// Execute one or more read-only DQL operations in a single RPC.
+	ExecuteDQL(ctx context.Context, in *ExecuteDQLRequest, opts ...grpc.CallOption) (*ExecuteDQLResponse, error)
 }
 
 type milvusServiceClient struct {
@@ -1768,6 +1771,15 @@ func (c *milvusServiceClient) ListRefreshExternalCollectionJobs(ctx context.Cont
 	return out, nil
 }
 
+func (c *milvusServiceClient) ExecuteDQL(ctx context.Context, in *ExecuteDQLRequest, opts ...grpc.CallOption) (*ExecuteDQLResponse, error) {
+	out := new(ExecuteDQLResponse)
+	err := c.cc.Invoke(ctx, MilvusService_ExecuteDQL_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MilvusServiceServer is the server API for MilvusService service.
 // All implementations should embed UnimplementedMilvusServiceServer
 // for forward compatibility
@@ -1965,6 +1977,8 @@ type MilvusServiceServer interface {
 	RefreshExternalCollection(context.Context, *RefreshExternalCollectionRequest) (*RefreshExternalCollectionResponse, error)
 	GetRefreshExternalCollectionProgress(context.Context, *GetRefreshExternalCollectionProgressRequest) (*GetRefreshExternalCollectionProgressResponse, error)
 	ListRefreshExternalCollectionJobs(context.Context, *ListRefreshExternalCollectionJobsRequest) (*ListRefreshExternalCollectionJobsResponse, error)
+	// Execute one or more read-only DQL operations in a single RPC.
+	ExecuteDQL(context.Context, *ExecuteDQLRequest) (*ExecuteDQLResponse, error)
 }
 
 // UnimplementedMilvusServiceServer should be embedded to have forward compatible implementations.
@@ -2417,6 +2431,9 @@ func (UnimplementedMilvusServiceServer) GetRefreshExternalCollectionProgress(con
 }
 func (UnimplementedMilvusServiceServer) ListRefreshExternalCollectionJobs(context.Context, *ListRefreshExternalCollectionJobsRequest) (*ListRefreshExternalCollectionJobsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListRefreshExternalCollectionJobs not implemented")
+}
+func (UnimplementedMilvusServiceServer) ExecuteDQL(context.Context, *ExecuteDQLRequest) (*ExecuteDQLResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ExecuteDQL not implemented")
 }
 
 // UnsafeMilvusServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -5123,6 +5140,24 @@ func _MilvusService_ListRefreshExternalCollectionJobs_Handler(srv interface{}, c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MilvusService_ExecuteDQL_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExecuteDQLRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).ExecuteDQL(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_ExecuteDQL_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).ExecuteDQL(ctx, req.(*ExecuteDQLRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MilvusService_ServiceDesc is the grpc.ServiceDesc for MilvusService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -5717,6 +5752,10 @@ var MilvusService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListRefreshExternalCollectionJobs",
 			Handler:    _MilvusService_ListRefreshExternalCollectionJobs_Handler,
+		},
+		{
+			MethodName: "ExecuteDQL",
+			Handler:    _MilvusService_ExecuteDQL_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
