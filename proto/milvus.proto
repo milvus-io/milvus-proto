@@ -1248,6 +1248,8 @@ message AlterIndexRequest {
   string index_name = 4;
   repeated common.KeyValuePair extra_params = 5;
   repeated string delete_keys = 6;
+  // Build a replacement with the supplied index definition while serving queries.
+  bool rebuild = 7;
 }
 
 /*
