@@ -369,6 +369,13 @@ enum MsgType {
     /* Running requests */
     ListRunningRequests = 2500;
     CancelRequests = 2501;
+
+    /* Async Query Job */
+    SubmitQueryJob = 2600;
+    GetQueryJob = 2601;
+    FetchQueryJobResult = 2602;
+    CancelQueryJob = 2603;
+    ListQueryJobs = 2604;
 }
 
 message MsgBase {

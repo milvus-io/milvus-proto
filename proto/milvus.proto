@@ -275,6 +275,13 @@ service MilvusService {
 
   // Execute one or more read-only DQL operations in a single RPC.
   rpc ExecuteDQL(ExecuteDQLRequest) returns (ExecuteDQLResponse) {}
+
+  // Async Query Job APIs
+  rpc SubmitQueryJob(SubmitQueryJobRequest) returns (SubmitQueryJobResponse) {}
+  rpc GetQueryJob(GetQueryJobRequest) returns (GetQueryJobResponse) {}
+  rpc FetchQueryJobResult(FetchQueryJobResultRequest) returns (FetchQueryJobResultResponse) {}
+  rpc CancelQueryJob(CancelQueryJobRequest) returns (CancelQueryJobResponse) {}
+  rpc ListQueryJobs(ListQueryJobsRequest) returns (ListQueryJobsResponse) {}
 }
 
 // Client Telemetry Service
@@ -3980,4 +3987,134 @@ message UpdateRequest {
   repeated UpdateAssignment assignments = 6;
   string rls_principal = 7;
   bool skip_rls = 8;
+}
+
+// Async Query Job (Long-Running Query) APIs
+enum QueryJobType {
+  QueryJobTypeUnknown = 0;
+  QueryJobTypeSearch = 1;
+  QueryJobTypeHybridSearch = 2;
+  QueryJobTypeQuery = 3;
+}
+
+enum QueryJobState {
+  QueryJobStateUnknown = 0;
+  QueryJobStatePending = 1;
+  QueryJobStateRunning = 2;
+  QueryJobStateSucceeded = 3;
+  QueryJobStateFailed = 4;
+  QueryJobStateCancelled = 5;
+  QueryJobStateExpired = 6;
+}
+
+enum QueryJobPendingReason {
+  QueryJobPendingReasonNone = 0;
+  QueryJobPendingReasonQueued = 1;
+  QueryJobPendingReasonWaitingForResources = 2;
+  QueryJobPendingReasonLoadingCollection = 3;
+  QueryJobPendingReasonPrewarming = 4;
+}
+
+message QueryJobInfo {
+  string job_id = 1;
+  string db_name = 2;
+  string collection_name = 3;
+  QueryJobType job_type = 4;
+  QueryJobState state = 5;
+  QueryJobPendingReason pending_reason = 6;
+  int32 progress = 7;
+  string stage_message = 8;
+  int64 retry_after_ms = 9;
+  int64 create_time_ms = 10;
+  int64 start_time_ms = 11;
+  int64 end_time_ms = 12;
+  int64 expire_time_ms = 13;
+  int64 result_size_bytes = 14;
+  common.Status error_status = 15;
+  map<string, string> extra_info = 16;
+}
+
+message SubmitQueryJobRequest {
+  common.MsgBase base = 1;
+  oneof request {
+    SearchRequest search_request = 2;
+    HybridSearchRequest hybrid_search_request = 3;
+    QueryRequest query_request = 4;
+  }
+  int64 wait_timeout_ms = 5;
+  int64 job_timeout_ms = 6;
+  int64 result_ttl_sec = 7;
+  string idempotency_key = 8;
+  bool auto_load = 9;
+  repeated common.KeyValuePair extra_params = 10;
+}
+
+message SubmitQueryJobResponse {
+  common.Status status = 1;
+  QueryJobInfo job_info = 2;
+  oneof inline_result {
+    SearchResults search_results = 3;
+    QueryResults query_results = 4;
+  }
+}
+
+message GetQueryJobRequest {
+  common.MsgBase base = 1;
+  string db_name = 2;
+  string job_id = 3;
+  int64 wait_timeout_ms = 4;
+  bool include_result = 5;
+}
+
+message GetQueryJobResponse {
+  common.Status status = 1;
+  QueryJobInfo job_info = 2;
+  bool has_more_result = 3;
+  oneof inline_result {
+    SearchResults search_results = 4;
+    QueryResults query_results = 5;
+  }
+}
+
+message FetchQueryJobResultRequest {
+  common.MsgBase base = 1;
+  string db_name = 2;
+  string job_id = 3;
+  string page_token = 4;
+  int32 page_size = 5;
+}
+
+message FetchQueryJobResultResponse {
+  common.Status status = 1;
+  oneof result {
+    SearchResults search_results = 2;
+    QueryResults query_results = 3;
+  }
+  string next_page_token = 4;
+}
+
+message CancelQueryJobRequest {
+  common.MsgBase base = 1;
+  string db_name = 2;
+  string job_id = 3;
+}
+
+message CancelQueryJobResponse {
+  common.Status status = 1;
+  QueryJobInfo job_info = 2;
+}
+
+message ListQueryJobsRequest {
+  common.MsgBase base = 1;
+  string db_name = 2;
+  string collection_name = 3;
+  repeated QueryJobState states = 4;
+  int32 limit = 5;
+  string page_token = 6;
+}
+
+message ListQueryJobsResponse {
+  common.Status status = 1;
+  repeated QueryJobInfo jobs = 2;
+  string next_page_token = 3;
 }
