@@ -73,7 +73,6 @@ const (
 	MilvusService_HybridSearch_FullMethodName                         = "/milvus.proto.milvus.MilvusService/HybridSearch"
 	MilvusService_Flush_FullMethodName                                = "/milvus.proto.milvus.MilvusService/Flush"
 	MilvusService_Query_FullMethodName                                = "/milvus.proto.milvus.MilvusService/Query"
-	MilvusService_CalcDistance_FullMethodName                         = "/milvus.proto.milvus.MilvusService/CalcDistance"
 	MilvusService_FlushAll_FullMethodName                             = "/milvus.proto.milvus.MilvusService/FlushAll"
 	MilvusService_AddCollectionField_FullMethodName                   = "/milvus.proto.milvus.MilvusService/AddCollectionField"
 	MilvusService_AddCollectionStructField_FullMethodName             = "/milvus.proto.milvus.MilvusService/AddCollectionStructField"
@@ -248,7 +247,6 @@ type MilvusServiceClient interface {
 	HybridSearch(ctx context.Context, in *HybridSearchRequest, opts ...grpc.CallOption) (*SearchResults, error)
 	Flush(ctx context.Context, in *FlushRequest, opts ...grpc.CallOption) (*FlushResponse, error)
 	Query(ctx context.Context, in *QueryRequest, opts ...grpc.CallOption) (*QueryResults, error)
-	CalcDistance(ctx context.Context, in *CalcDistanceRequest, opts ...grpc.CallOption) (*CalcDistanceResults, error)
 	FlushAll(ctx context.Context, in *FlushAllRequest, opts ...grpc.CallOption) (*FlushAllResponse, error)
 	AddCollectionField(ctx context.Context, in *AddCollectionFieldRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
 	AddCollectionStructField(ctx context.Context, in *AddCollectionStructFieldRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
@@ -871,15 +869,6 @@ func (c *milvusServiceClient) Flush(ctx context.Context, in *FlushRequest, opts 
 func (c *milvusServiceClient) Query(ctx context.Context, in *QueryRequest, opts ...grpc.CallOption) (*QueryResults, error) {
 	out := new(QueryResults)
 	err := c.cc.Invoke(ctx, MilvusService_Query_FullMethodName, in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *milvusServiceClient) CalcDistance(ctx context.Context, in *CalcDistanceRequest, opts ...grpc.CallOption) (*CalcDistanceResults, error) {
-	out := new(CalcDistanceResults)
-	err := c.cc.Invoke(ctx, MilvusService_CalcDistance_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1904,7 +1893,6 @@ type MilvusServiceServer interface {
 	HybridSearch(context.Context, *HybridSearchRequest) (*SearchResults, error)
 	Flush(context.Context, *FlushRequest) (*FlushResponse, error)
 	Query(context.Context, *QueryRequest) (*QueryResults, error)
-	CalcDistance(context.Context, *CalcDistanceRequest) (*CalcDistanceResults, error)
 	FlushAll(context.Context, *FlushAllRequest) (*FlushAllResponse, error)
 	AddCollectionField(context.Context, *AddCollectionFieldRequest) (*commonpb.Status, error)
 	AddCollectionStructField(context.Context, *AddCollectionStructFieldRequest) (*commonpb.Status, error)
@@ -2208,9 +2196,6 @@ func (UnimplementedMilvusServiceServer) Flush(context.Context, *FlushRequest) (*
 }
 func (UnimplementedMilvusServiceServer) Query(context.Context, *QueryRequest) (*QueryResults, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Query not implemented")
-}
-func (UnimplementedMilvusServiceServer) CalcDistance(context.Context, *CalcDistanceRequest) (*CalcDistanceResults, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CalcDistance not implemented")
 }
 func (UnimplementedMilvusServiceServer) FlushAll(context.Context, *FlushAllRequest) (*FlushAllResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FlushAll not implemented")
@@ -3456,24 +3441,6 @@ func _MilvusService_Query_Handler(srv interface{}, ctx context.Context, dec func
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MilvusServiceServer).Query(ctx, req.(*QueryRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _MilvusService_CalcDistance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CalcDistanceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MilvusServiceServer).CalcDistance(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: MilvusService_CalcDistance_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MilvusServiceServer).CalcDistance(ctx, req.(*CalcDistanceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -5503,10 +5470,6 @@ var MilvusService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Query",
 			Handler:    _MilvusService_Query_Handler,
-		},
-		{
-			MethodName: "CalcDistance",
-			Handler:    _MilvusService_CalcDistance_Handler,
 		},
 		{
 			MethodName: "FlushAll",
