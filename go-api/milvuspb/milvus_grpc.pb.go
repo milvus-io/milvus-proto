@@ -21,6 +21,8 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
+	MilvusService_CreateMaterializedView_FullMethodName               = "/milvus.proto.milvus.MilvusService/CreateMaterializedView"
+	MilvusService_DropMaterializedView_FullMethodName                 = "/milvus.proto.milvus.MilvusService/DropMaterializedView"
 	MilvusService_CreateCollection_FullMethodName                     = "/milvus.proto.milvus.MilvusService/CreateCollection"
 	MilvusService_DropCollection_FullMethodName                       = "/milvus.proto.milvus.MilvusService/DropCollection"
 	MilvusService_HasCollection_FullMethodName                        = "/milvus.proto.milvus.MilvusService/HasCollection"
@@ -179,6 +181,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MilvusServiceClient interface {
+	CreateMaterializedView(ctx context.Context, in *CreateMaterializedViewRequest, opts ...grpc.CallOption) (*CreateMaterializedViewResponse, error)
+	DropMaterializedView(ctx context.Context, in *DropMaterializedViewRequest, opts ...grpc.CallOption) (*DropMaterializedViewResponse, error)
 	CreateCollection(ctx context.Context, in *CreateCollectionRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
 	DropCollection(ctx context.Context, in *DropCollectionRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
 	HasCollection(ctx context.Context, in *HasCollectionRequest, opts ...grpc.CallOption) (*BoolResponse, error)
@@ -397,6 +401,24 @@ type milvusServiceClient struct {
 
 func NewMilvusServiceClient(cc grpc.ClientConnInterface) MilvusServiceClient {
 	return &milvusServiceClient{cc}
+}
+
+func (c *milvusServiceClient) CreateMaterializedView(ctx context.Context, in *CreateMaterializedViewRequest, opts ...grpc.CallOption) (*CreateMaterializedViewResponse, error) {
+	out := new(CreateMaterializedViewResponse)
+	err := c.cc.Invoke(ctx, MilvusService_CreateMaterializedView_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *milvusServiceClient) DropMaterializedView(ctx context.Context, in *DropMaterializedViewRequest, opts ...grpc.CallOption) (*DropMaterializedViewResponse, error) {
+	out := new(DropMaterializedViewResponse)
+	err := c.cc.Invoke(ctx, MilvusService_DropMaterializedView_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *milvusServiceClient) CreateCollection(ctx context.Context, in *CreateCollectionRequest, opts ...grpc.CallOption) (*commonpb.Status, error) {
@@ -1825,6 +1847,8 @@ func (c *milvusServiceClient) ExecuteDQL(ctx context.Context, in *ExecuteDQLRequ
 // All implementations should embed UnimplementedMilvusServiceServer
 // for forward compatibility
 type MilvusServiceServer interface {
+	CreateMaterializedView(context.Context, *CreateMaterializedViewRequest) (*CreateMaterializedViewResponse, error)
+	DropMaterializedView(context.Context, *DropMaterializedViewRequest) (*DropMaterializedViewResponse, error)
 	CreateCollection(context.Context, *CreateCollectionRequest) (*commonpb.Status, error)
 	DropCollection(context.Context, *DropCollectionRequest) (*commonpb.Status, error)
 	HasCollection(context.Context, *HasCollectionRequest) (*BoolResponse, error)
@@ -2041,6 +2065,12 @@ type MilvusServiceServer interface {
 type UnimplementedMilvusServiceServer struct {
 }
 
+func (UnimplementedMilvusServiceServer) CreateMaterializedView(context.Context, *CreateMaterializedViewRequest) (*CreateMaterializedViewResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateMaterializedView not implemented")
+}
+func (UnimplementedMilvusServiceServer) DropMaterializedView(context.Context, *DropMaterializedViewRequest) (*DropMaterializedViewResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DropMaterializedView not implemented")
+}
 func (UnimplementedMilvusServiceServer) CreateCollection(context.Context, *CreateCollectionRequest) (*commonpb.Status, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateCollection not implemented")
 }
@@ -2507,6 +2537,42 @@ type UnsafeMilvusServiceServer interface {
 
 func RegisterMilvusServiceServer(s grpc.ServiceRegistrar, srv MilvusServiceServer) {
 	s.RegisterService(&MilvusService_ServiceDesc, srv)
+}
+
+func _MilvusService_CreateMaterializedView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateMaterializedViewRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).CreateMaterializedView(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_CreateMaterializedView_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).CreateMaterializedView(ctx, req.(*CreateMaterializedViewRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MilvusService_DropMaterializedView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DropMaterializedViewRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).DropMaterializedView(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_DropMaterializedView_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).DropMaterializedView(ctx, req.(*DropMaterializedViewRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _MilvusService_CreateCollection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -5263,6 +5329,14 @@ var MilvusService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "milvus.proto.milvus.MilvusService",
 	HandlerType: (*MilvusServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateMaterializedView",
+			Handler:    _MilvusService_CreateMaterializedView_Handler,
+		},
+		{
+			MethodName: "DropMaterializedView",
+			Handler:    _MilvusService_DropMaterializedView_Handler,
+		},
 		{
 			MethodName: "CreateCollection",
 			Handler:    _MilvusService_CreateCollection_Handler,
