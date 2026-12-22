@@ -81,7 +81,6 @@ service MilvusService {
   rpc HybridSearch(HybridSearchRequest) returns (SearchResults) {}
   rpc Flush(FlushRequest) returns (FlushResponse) {}
   rpc Query(QueryRequest) returns (QueryResults) {}
-  rpc CalcDistance(CalcDistanceRequest) returns (CalcDistanceResults) {}
   rpc FlushAll(FlushAllRequest) returns (FlushAllResponse) {}
 
   rpc AddCollectionField(AddCollectionFieldRequest) returns (common.Status) {}
@@ -1532,29 +1531,6 @@ message VectorIDs {
   string field_name = 2;
   schema.IDs id_array = 3;
   repeated string partition_names = 4;
-}
-
-message VectorsArray {
-  oneof array {
-    VectorIDs id_array = 1; // vector ids
-    schema.VectorField data_array = 2; // vectors data
-  }
-}
-
-message CalcDistanceRequest {
-  common.MsgBase base = 1;
-  VectorsArray op_left = 2; // vectors on the left of operator
-  VectorsArray op_right = 3; // vectors on the right of operator
-  repeated common.KeyValuePair params = 4; // "metric":"L2"/"IP"/"HAMMIN"/"TANIMOTO"
-}
-
-message CalcDistanceResults {
-  common.Status status = 1;
-  // num(op_left)*num(op_right) distance values, "HAMMIN" return integer distance
-  oneof array {
-    schema.IntArray int_dist = 2;
-    schema.FloatArray float_dist = 3;
-  }
 }
 
 // Deprecated, FlushAll semantics changed to flushing the entire cluster.
