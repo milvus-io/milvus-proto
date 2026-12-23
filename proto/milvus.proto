@@ -250,6 +250,8 @@ service MilvusService {
   
   // snapshot related
   rpc CreateSnapshot(CreateSnapshotRequest) returns (common.Status) {}
+  rpc CreateAllSnapshots(CreateAllSnapshotsRequest) returns (CreateAllSnapshotsResponse) {}
+  rpc GetCreateAllSnapshotsState(GetCreateAllSnapshotsStateRequest) returns (GetCreateAllSnapshotsStateResponse) {}
   rpc DropSnapshot(DropSnapshotRequest) returns (common.Status) {}
   rpc ListSnapshots(ListSnapshotsRequest) returns (ListSnapshotsResponse) {}
   rpc DescribeSnapshot(DescribeSnapshotRequest) returns (DescribeSnapshotResponse) {}
@@ -3980,4 +3982,61 @@ message UpdateRequest {
   repeated UpdateAssignment assignments = 6;
   string rls_principal = 7;
   bool skip_rls = 8;
+}
+
+// Asynchronously creates one snapshot per collection across all databases on the primary cluster.
+message CreateAllSnapshotsRequest {
+  option (common.privilege_ext_obj) = {
+    object_type: Global
+    object_privilege: PrivilegeCreateAllSnapshots
+    object_name_index: -1
+  };
+  common.MsgBase base = 1;
+  string name = 2; // user-defined snapshot name applied to each collection
+  string description = 3; // user-defined snapshot description
+  int64 compaction_protection_seconds = 4; // duration in seconds to protect referenced segments from compaction, 0 = no protection
+}
+
+message CreateAllSnapshotsResponse {
+  common.Status status = 1;
+  // Durable batch job ID; may also be populated on certain error responses
+  // (such as duplicate-name or broadcast failures) so callers can poll state.
+  int64 job_id = 2;
+}
+
+enum BatchSnapshotJobState {
+  BatchSnapshotJobNone = 0;
+  BatchSnapshotJobPending = 1;
+  BatchSnapshotJobExecuting = 2;
+  BatchSnapshotJobCompleted = 3;
+  BatchSnapshotJobFailed = 4;
+}
+
+message BatchSnapshotJobInfo {
+  int64 job_id = 1;
+  string snapshot_name = 2;
+  BatchSnapshotJobState state = 3;
+  int32 progress = 4; // progress percentage (0-100)
+  string reason = 5; // failure reason when state is BatchSnapshotJobFailed
+  uint64 start_time = 6; // start timestamp in Unix milliseconds
+  uint64 time_cost = 7; // elapsed time in milliseconds
+  int64 total_collections = 8;
+  int64 succeeded_collections = 9;
+  int64 skipped_collections = 10;
+  int64 failed_collections = 11;
+}
+
+message GetCreateAllSnapshotsStateRequest {
+  option (common.privilege_ext_obj) = {
+    object_type: Global
+    object_privilege: PrivilegeCreateAllSnapshots
+    object_name_index: -1
+  };
+  common.MsgBase base = 1;
+  int64 job_id = 2; // batch snapshot job ID
+}
+
+message GetCreateAllSnapshotsStateResponse {
+  common.Status status = 1;
+  BatchSnapshotJobInfo info = 2;
 }
