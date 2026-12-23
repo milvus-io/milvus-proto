@@ -345,6 +345,8 @@ enum MsgType {
     UnpinSnapshotData = 2108;
     RestoreExternalSnapshot = 2109;
     ExportSnapshot = 2110;
+    CreateAllSnapshots = 2112;
+    GetCreateAllSnapshotsState = 2113;
 
     AlterCollectionSchema = 2200;
 
@@ -570,6 +572,7 @@ enum ObjectPrivilege {
     PrivilegeImportBinlog = 94;
     PrivilegeListRunningRequests = 95;
     PrivilegeCancelRequests = 96;
+    PrivilegeCreateAllSnapshots = 97;
 }
 
 message PrivilegeExt {
