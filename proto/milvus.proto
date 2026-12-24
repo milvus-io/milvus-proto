@@ -275,6 +275,9 @@ service MilvusService {
 
   // Execute one or more read-only DQL operations in a single RPC.
   rpc ExecuteDQL(ExecuteDQLRequest) returns (ExecuteDQLResponse) {}
+
+  // Resolve ordered windows around primary keys at one snapshot.
+  rpc QueryContext(QueryContextRequest) returns (QueryContextResults) {}
 }
 
 // Client Telemetry Service
@@ -3980,4 +3983,53 @@ message UpdateRequest {
   repeated UpdateAssignment assignments = 6;
   string rls_principal = 7;
   bool skip_rls = 8;
+}
+
+// Ordered neighborhoods for explicit primary keys at one Strong snapshot.
+message QueryContextRequest {
+  option (common.privilege_ext_obj) = {
+    object_type: Collection
+    object_privilege: PrivilegeQuery
+    object_name_index: 3
+  };
+  common.MsgBase base = 1;
+  string db_name = 2;
+  string collection_name = 3;
+  repeated string partition_names = 4;
+  schema.IDs anchor_ids = 5;
+  // Applies to anchors and neighbors. Provide a nonempty scope_filter
+  // or set allow_unfiltered to true, but never both.
+  string scope_filter = 6;
+  map<string, schema.TemplateValue> expr_template_values = 7;
+  bool allow_unfiltered = 8;
+  // Explicit Strong is required. Omission differs from the zero enum value.
+  optional common.ConsistencyLevel consistency_level = 9;
+  repeated string partition_by = 10;
+  // The last key must be the ascending primary key.
+  repeated ContextOrderKey order_by = 11;
+  int32 before = 12;
+  int32 after = 13;
+  repeated string output_fields = 14;
+}
+
+message ContextOrderKey {
+  string field = 1;
+  bool descending = 2;
+}
+
+message ContextWindow {
+  // False for an absent or out-of-scope anchor. Both lists are then empty.
+  bool found = 1;
+  // Zero-based offsets in fields_data, in the declared order.
+  repeated uint32 before = 2;
+  repeated uint32 after = 3;
+}
+
+message QueryContextResults {
+  common.Status status = 1;
+  uint64 session_ts = 2;
+  schema.IDs anchor_ids = 3;
+  // Exactly one window per input position, including duplicates and misses.
+  repeated ContextWindow windows = 4;
+  repeated schema.FieldData fields_data = 5;
 }
