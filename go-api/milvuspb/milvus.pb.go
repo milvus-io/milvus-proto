@@ -664,8 +664,10 @@ const (
 	BatchSnapshotJobState_BatchSnapshotJobNone      BatchSnapshotJobState = 0
 	BatchSnapshotJobState_BatchSnapshotJobPending   BatchSnapshotJobState = 1
 	BatchSnapshotJobState_BatchSnapshotJobExecuting BatchSnapshotJobState = 2
+	// Finished without failures. Some or all collections may have been skipped.
 	BatchSnapshotJobState_BatchSnapshotJobCompleted BatchSnapshotJobState = 3
-	BatchSnapshotJobState_BatchSnapshotJobFailed    BatchSnapshotJobState = 4
+	// Failure or timeout leaves successfully created snapshots intact.
+	BatchSnapshotJobState_BatchSnapshotJobFailed BatchSnapshotJobState = 4
 )
 
 // Enum value maps for BatchSnapshotJobState.
@@ -23559,16 +23561,24 @@ func (x *UpdateRequest) GetSkipRls() bool {
 	return false
 }
 
-// Asynchronously creates one snapshot per collection across all databases on the primary cluster.
+// Asynchronously creates one snapshot per eligible collection across all
+// databases. With CDC, submit the request to the primary cluster.
+// The server selects collections and sets per-channel data cutoffs at
+// submission. It reads schema, partition, and index definitions when
+// creating each snapshot.
 type CreateAllSnapshotsRequest struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	Base                        *commonpb.MsgBase `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	Name                        string            `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                                                                                     // user-defined snapshot name applied to each collection
-	Description                 string            `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`                                                                       // user-defined snapshot description
-	CompactionProtectionSeconds int64             `protobuf:"varint,4,opt,name=compaction_protection_seconds,json=compactionProtectionSeconds,proto3" json:"compaction_protection_seconds,omitempty"` // duration in seconds to protect referenced segments from compaction, 0 = no protection
+	Base *commonpb.MsgBase `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
+	// Shared by all snapshots in the batch. The name must be unique across
+	// active batch jobs and existing snapshots in all collections.
+	Name        string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"` // Description applied to each snapshot.
+	// Seconds to protect referenced segments from compaction, starting when
+	// each snapshot is created. Zero disables this extra protection.
+	CompactionProtectionSeconds int64 `protobuf:"varint,4,opt,name=compaction_protection_seconds,json=compactionProtectionSeconds,proto3" json:"compaction_protection_seconds,omitempty"`
 }
 
 func (x *CreateAllSnapshotsRequest) Reset() {
@@ -23636,9 +23646,12 @@ type CreateAllSnapshotsResponse struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
+	// Success confirms submission. Poll GetCreateAllSnapshotsState for the outcome.
 	Status *commonpb.Status `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
-	// Durable batch job ID; may also be populated on certain error responses
-	// (such as duplicate-name or broadcast failures) so callers can poll state.
+	// On success, identifies the accepted job. On error, use a nonzero ID
+	// only to query state. A name conflict can return an existing job's ID
+	// even if its parameters differ. A broadcast error can return an ID
+	// while submission is still uncertain.
 	JobId int64 `protobuf:"varint,2,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
 }
 
@@ -23688,22 +23701,32 @@ func (x *CreateAllSnapshotsResponse) GetJobId() int64 {
 	return 0
 }
 
+// To verify that every target collection received a snapshot, check for
+// BatchSnapshotJobCompleted and succeeded_collections == total_collections.
 type BatchSnapshotJobInfo struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	JobId                int64                 `protobuf:"varint,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	SnapshotName         string                `protobuf:"bytes,2,opt,name=snapshot_name,json=snapshotName,proto3" json:"snapshot_name,omitempty"`
-	State                BatchSnapshotJobState `protobuf:"varint,3,opt,name=state,proto3,enum=milvus.proto.milvus.BatchSnapshotJobState" json:"state,omitempty"`
-	Progress             int32                 `protobuf:"varint,4,opt,name=progress,proto3" json:"progress,omitempty"`                    // progress percentage (0-100)
-	Reason               string                `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`                         // failure reason when state is BatchSnapshotJobFailed
-	StartTime            uint64                `protobuf:"varint,6,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"` // start timestamp in Unix milliseconds
-	TimeCost             uint64                `protobuf:"varint,7,opt,name=time_cost,json=timeCost,proto3" json:"time_cost,omitempty"`    // elapsed time in milliseconds
-	TotalCollections     int64                 `protobuf:"varint,8,opt,name=total_collections,json=totalCollections,proto3" json:"total_collections,omitempty"`
-	SucceededCollections int64                 `protobuf:"varint,9,opt,name=succeeded_collections,json=succeededCollections,proto3" json:"succeeded_collections,omitempty"`
-	SkippedCollections   int64                 `protobuf:"varint,10,opt,name=skipped_collections,json=skippedCollections,proto3" json:"skipped_collections,omitempty"`
-	FailedCollections    int64                 `protobuf:"varint,11,opt,name=failed_collections,json=failedCollections,proto3" json:"failed_collections,omitempty"`
+	JobId        int64                 `protobuf:"varint,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	SnapshotName string                `protobuf:"bytes,2,opt,name=snapshot_name,json=snapshotName,proto3" json:"snapshot_name,omitempty"`
+	State        BatchSnapshotJobState `protobuf:"varint,3,opt,name=state,proto3,enum=milvus.proto.milvus.BatchSnapshotJobState" json:"state,omitempty"`
+	// Percentage (0-100). Use state to detect a terminal result.
+	Progress int32 `protobuf:"varint,4,opt,name=progress,proto3" json:"progress,omitempty"`
+	// A job or collection error. May be set while the job is still executing.
+	Reason string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Local job start time in Unix milliseconds. Do not use it as the data cutoff.
+	StartTime uint64 `protobuf:"varint,6,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
+	TimeCost  uint64 `protobuf:"varint,7,opt,name=time_cost,json=timeCost,proto3" json:"time_cost,omitempty"` // Elapsed time in milliseconds.
+	// May be zero while the job is pending.
+	TotalCollections     int64 `protobuf:"varint,8,opt,name=total_collections,json=totalCollections,proto3" json:"total_collections,omitempty"`
+	SucceededCollections int64 `protobuf:"varint,9,opt,name=succeeded_collections,json=succeededCollections,proto3" json:"succeeded_collections,omitempty"`
+	// Includes collections dropped before snapshot creation and those with
+	// an unsupported KV primary key index.
+	SkippedCollections int64 `protobuf:"varint,10,opt,name=skipped_collections,json=skippedCollections,proto3" json:"skipped_collections,omitempty"`
+	// Counts individual failures. On timeout, succeeded, skipped, and failed
+	// counts may add up to less than total_collections.
+	FailedCollections int64 `protobuf:"varint,11,opt,name=failed_collections,json=failedCollections,proto3" json:"failed_collections,omitempty"`
 }
 
 func (x *BatchSnapshotJobInfo) Reset() {
@@ -23815,13 +23838,15 @@ func (x *BatchSnapshotJobInfo) GetFailedCollections() int64 {
 	return 0
 }
 
+// With CDC, poll the same job ID on each cluster. A secondary may not yet
+// have received the job when the primary returns the ID.
 type GetCreateAllSnapshotsStateRequest struct {
 	state         protoimpl.MessageState
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
 	Base  *commonpb.MsgBase `protobuf:"bytes,1,opt,name=base,proto3" json:"base,omitempty"`
-	JobId int64             `protobuf:"varint,2,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"` // batch snapshot job ID
+	JobId int64             `protobuf:"varint,2,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"` // Positive batch job ID.
 }
 
 func (x *GetCreateAllSnapshotsStateRequest) Reset() {
@@ -23875,8 +23900,11 @@ type GetCreateAllSnapshotsStateResponse struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	Status *commonpb.Status      `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
-	Info   *BatchSnapshotJobInfo `protobuf:"bytes,2,opt,name=info,proto3" json:"info,omitempty"`
+	// Reports whether the query succeeded. Check info.state for the job outcome.
+	Status *commonpb.Status `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	// Progress on the queried cluster. Each cluster retains terminal job
+	// records for its configured retention period.
+	Info *BatchSnapshotJobInfo `protobuf:"bytes,2,opt,name=info,proto3" json:"info,omitempty"`
 }
 
 func (x *GetCreateAllSnapshotsStateResponse) Reset() {
