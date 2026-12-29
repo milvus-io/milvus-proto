@@ -1368,6 +1368,22 @@ message DropIndexRequest {
   string index_name = 5;
 }
 
+// Conflict resolution policy for primary-key duplicates during Insert.
+enum InsertConflictPolicy {
+  // Default when on_conflict is omitted; behaves as ERROR on collections with
+  // an active KV(unique=true) primary key index, and as ordinary append without
+  // uniqueness checking otherwise.
+  INSERT_CONFLICT_POLICY_UNSPECIFIED = 0;
+  // Reject the batch with a duplicate primary key error on conflict.
+  // Requires an active KV(unique=true) primary key index on the collection.
+  INSERT_CONFLICT_POLICY_ERROR = 1;
+  // Last-write-win overwrite on duplicate primary key.
+  // Requires an active KV(unique=true) primary key index on the collection.
+  INSERT_CONFLICT_POLICY_OVERWRITE = 2;
+  // Reserved for future:
+  // INSERT_CONFLICT_POLICY_IGNORE = 3;
+}
+
 message InsertRequest {
   option (common.privilege_ext_obj) = {
     object_type: Collection
@@ -1385,6 +1401,9 @@ message InsertRequest {
   optional string namespace = 9 [deprecated = true];
   string rls_principal = 10;
   bool skip_rls = 11;
+  // Policy for handling duplicate primary keys on collections with an active
+  // KV(unique=true) primary key index. Defaults to INSERT_CONFLICT_POLICY_UNSPECIFIED.
+  InsertConflictPolicy on_conflict = 12;
 }
 
 message AddCollectionFieldRequest {
