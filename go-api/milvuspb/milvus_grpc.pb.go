@@ -154,6 +154,8 @@ const (
 	MilvusService_DumpMessages_FullMethodName                         = "/milvus.proto.milvus.MilvusService/DumpMessages"
 	MilvusService_ComputePhraseMatchSlop_FullMethodName               = "/milvus.proto.milvus.MilvusService/ComputePhraseMatchSlop"
 	MilvusService_CreateSnapshot_FullMethodName                       = "/milvus.proto.milvus.MilvusService/CreateSnapshot"
+	MilvusService_CreateAllSnapshots_FullMethodName                   = "/milvus.proto.milvus.MilvusService/CreateAllSnapshots"
+	MilvusService_GetCreateAllSnapshotsState_FullMethodName           = "/milvus.proto.milvus.MilvusService/GetCreateAllSnapshotsState"
 	MilvusService_DropSnapshot_FullMethodName                         = "/milvus.proto.milvus.MilvusService/DropSnapshot"
 	MilvusService_ListSnapshots_FullMethodName                        = "/milvus.proto.milvus.MilvusService/ListSnapshots"
 	MilvusService_DescribeSnapshot_FullMethodName                     = "/milvus.proto.milvus.MilvusService/DescribeSnapshot"
@@ -367,6 +369,8 @@ type MilvusServiceClient interface {
 	ComputePhraseMatchSlop(ctx context.Context, in *ComputePhraseMatchSlopRequest, opts ...grpc.CallOption) (*ComputePhraseMatchSlopResponse, error)
 	// snapshot related
 	CreateSnapshot(ctx context.Context, in *CreateSnapshotRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
+	CreateAllSnapshots(ctx context.Context, in *CreateAllSnapshotsRequest, opts ...grpc.CallOption) (*CreateAllSnapshotsResponse, error)
+	GetCreateAllSnapshotsState(ctx context.Context, in *GetCreateAllSnapshotsStateRequest, opts ...grpc.CallOption) (*GetCreateAllSnapshotsStateResponse, error)
 	DropSnapshot(ctx context.Context, in *DropSnapshotRequest, opts ...grpc.CallOption) (*commonpb.Status, error)
 	ListSnapshots(ctx context.Context, in *ListSnapshotsRequest, opts ...grpc.CallOption) (*ListSnapshotsResponse, error)
 	DescribeSnapshot(ctx context.Context, in *DescribeSnapshotRequest, opts ...grpc.CallOption) (*DescribeSnapshotResponse, error)
@@ -1650,6 +1654,24 @@ func (c *milvusServiceClient) CreateSnapshot(ctx context.Context, in *CreateSnap
 	return out, nil
 }
 
+func (c *milvusServiceClient) CreateAllSnapshots(ctx context.Context, in *CreateAllSnapshotsRequest, opts ...grpc.CallOption) (*CreateAllSnapshotsResponse, error) {
+	out := new(CreateAllSnapshotsResponse)
+	err := c.cc.Invoke(ctx, MilvusService_CreateAllSnapshots_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *milvusServiceClient) GetCreateAllSnapshotsState(ctx context.Context, in *GetCreateAllSnapshotsStateRequest, opts ...grpc.CallOption) (*GetCreateAllSnapshotsStateResponse, error) {
+	out := new(GetCreateAllSnapshotsStateResponse)
+	err := c.cc.Invoke(ctx, MilvusService_GetCreateAllSnapshotsState_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *milvusServiceClient) DropSnapshot(ctx context.Context, in *DropSnapshotRequest, opts ...grpc.CallOption) (*commonpb.Status, error) {
 	out := new(commonpb.Status)
 	err := c.cc.Invoke(ctx, MilvusService_DropSnapshot_FullMethodName, in, out, opts...)
@@ -2013,6 +2035,8 @@ type MilvusServiceServer interface {
 	ComputePhraseMatchSlop(context.Context, *ComputePhraseMatchSlopRequest) (*ComputePhraseMatchSlopResponse, error)
 	// snapshot related
 	CreateSnapshot(context.Context, *CreateSnapshotRequest) (*commonpb.Status, error)
+	CreateAllSnapshots(context.Context, *CreateAllSnapshotsRequest) (*CreateAllSnapshotsResponse, error)
+	GetCreateAllSnapshotsState(context.Context, *GetCreateAllSnapshotsStateRequest) (*GetCreateAllSnapshotsStateResponse, error)
 	DropSnapshot(context.Context, *DropSnapshotRequest) (*commonpb.Status, error)
 	ListSnapshots(context.Context, *ListSnapshotsRequest) (*ListSnapshotsResponse, error)
 	DescribeSnapshot(context.Context, *DescribeSnapshotRequest) (*DescribeSnapshotResponse, error)
@@ -2439,6 +2463,12 @@ func (UnimplementedMilvusServiceServer) ComputePhraseMatchSlop(context.Context, 
 }
 func (UnimplementedMilvusServiceServer) CreateSnapshot(context.Context, *CreateSnapshotRequest) (*commonpb.Status, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateSnapshot not implemented")
+}
+func (UnimplementedMilvusServiceServer) CreateAllSnapshots(context.Context, *CreateAllSnapshotsRequest) (*CreateAllSnapshotsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateAllSnapshots not implemented")
+}
+func (UnimplementedMilvusServiceServer) GetCreateAllSnapshotsState(context.Context, *GetCreateAllSnapshotsStateRequest) (*GetCreateAllSnapshotsStateResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCreateAllSnapshotsState not implemented")
 }
 func (UnimplementedMilvusServiceServer) DropSnapshot(context.Context, *DropSnapshotRequest) (*commonpb.Status, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DropSnapshot not implemented")
@@ -4914,6 +4944,42 @@ func _MilvusService_CreateSnapshot_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MilvusService_CreateAllSnapshots_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAllSnapshotsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).CreateAllSnapshots(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_CreateAllSnapshots_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).CreateAllSnapshots(ctx, req.(*CreateAllSnapshotsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MilvusService_GetCreateAllSnapshotsState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCreateAllSnapshotsStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MilvusServiceServer).GetCreateAllSnapshotsState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MilvusService_GetCreateAllSnapshotsState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MilvusServiceServer).GetCreateAllSnapshotsState(ctx, req.(*GetCreateAllSnapshotsStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MilvusService_DropSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DropSnapshotRequest)
 	if err := dec(in); err != nil {
@@ -5786,6 +5852,14 @@ var MilvusService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateSnapshot",
 			Handler:    _MilvusService_CreateSnapshot_Handler,
+		},
+		{
+			MethodName: "CreateAllSnapshots",
+			Handler:    _MilvusService_CreateAllSnapshots_Handler,
+		},
+		{
+			MethodName: "GetCreateAllSnapshotsState",
+			Handler:    _MilvusService_GetCreateAllSnapshotsState_Handler,
 		},
 		{
 			MethodName: "DropSnapshot",

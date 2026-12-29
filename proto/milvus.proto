@@ -250,6 +250,8 @@ service MilvusService {
   
   // snapshot related
   rpc CreateSnapshot(CreateSnapshotRequest) returns (common.Status) {}
+  rpc CreateAllSnapshots(CreateAllSnapshotsRequest) returns (CreateAllSnapshotsResponse) {}
+  rpc GetCreateAllSnapshotsState(GetCreateAllSnapshotsStateRequest) returns (GetCreateAllSnapshotsStateResponse) {}
   rpc DropSnapshot(DropSnapshotRequest) returns (common.Status) {}
   rpc ListSnapshots(ListSnapshotsRequest) returns (ListSnapshotsResponse) {}
   rpc DescribeSnapshot(DescribeSnapshotRequest) returns (DescribeSnapshotResponse) {}
@@ -3980,4 +3982,89 @@ message UpdateRequest {
   repeated UpdateAssignment assignments = 6;
   string rls_principal = 7;
   bool skip_rls = 8;
+}
+
+// Asynchronously creates one snapshot per eligible collection across all
+// databases. With CDC, submit the request to the primary cluster.
+// The server selects collections and sets per-channel data cutoffs at
+// submission. It reads schema, partition, and index definitions when
+// creating each snapshot.
+message CreateAllSnapshotsRequest {
+  option (common.privilege_ext_obj) = {
+    object_type: Global
+    object_privilege: PrivilegeCreateAllSnapshots
+    object_name_index: -1
+  };
+  common.MsgBase base = 1;
+  // Shared by all snapshots in the batch. The name must be unique across
+  // active batch jobs and existing snapshots in all collections.
+  string name = 2;
+  string description = 3; // Description applied to each snapshot.
+  // Seconds to protect referenced segments from compaction, starting when
+  // each snapshot is created. Zero disables this extra protection.
+  int64 compaction_protection_seconds = 4;
+}
+
+message CreateAllSnapshotsResponse {
+  // Success confirms submission. Poll GetCreateAllSnapshotsState for the outcome.
+  common.Status status = 1;
+  // On success, identifies the accepted job. On error, use a nonzero ID
+  // only to query state. A name conflict can return an existing job's ID
+  // even if its parameters differ. A broadcast error can return an ID
+  // while submission is still uncertain.
+  int64 job_id = 2;
+}
+
+enum BatchSnapshotJobState {
+  BatchSnapshotJobNone = 0;
+  BatchSnapshotJobPending = 1;
+  BatchSnapshotJobExecuting = 2;
+  // Finished without failures. Some or all collections may have been skipped.
+  BatchSnapshotJobCompleted = 3;
+  // Failure or timeout leaves successfully created snapshots intact.
+  BatchSnapshotJobFailed = 4;
+}
+
+// To verify that every target collection received a snapshot, check for
+// BatchSnapshotJobCompleted and succeeded_collections == total_collections.
+message BatchSnapshotJobInfo {
+  int64 job_id = 1;
+  string snapshot_name = 2;
+  BatchSnapshotJobState state = 3;
+  // Percentage (0-100). Use state to detect a terminal result.
+  int32 progress = 4;
+  // A job or collection error. May be set while the job is still executing.
+  string reason = 5;
+  // Local job start time in Unix milliseconds. Do not use it as the data cutoff.
+  uint64 start_time = 6;
+  uint64 time_cost = 7; // Elapsed time in milliseconds.
+  // May be zero while the job is pending.
+  int64 total_collections = 8;
+  int64 succeeded_collections = 9;
+  // Includes collections dropped before snapshot creation and those with
+  // an unsupported KV primary key index.
+  int64 skipped_collections = 10;
+  // Counts individual failures. On timeout, succeeded, skipped, and failed
+  // counts may add up to less than total_collections.
+  int64 failed_collections = 11;
+}
+
+// With CDC, poll the same job ID on each cluster. A secondary may not yet
+// have received the job when the primary returns the ID.
+message GetCreateAllSnapshotsStateRequest {
+  option (common.privilege_ext_obj) = {
+    object_type: Global
+    object_privilege: PrivilegeCreateAllSnapshots
+    object_name_index: -1
+  };
+  common.MsgBase base = 1;
+  int64 job_id = 2; // Positive batch job ID.
+}
+
+message GetCreateAllSnapshotsStateResponse {
+  // Reports whether the query succeeded. Check info.state for the job outcome.
+  common.Status status = 1;
+  // Progress on the queried cluster. Each cluster retains terminal job
+  // records for its configured retention period.
+  BatchSnapshotJobInfo info = 2;
 }
